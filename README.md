@@ -60,19 +60,6 @@ Shivam-Sharma-TR-103/
 
 No installation or backend is required.
 
-## Publish with GitHub Pages
-
-1. Open the repository on GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Select `main` and `/ (root)`, then click **Save**.
-5. Once deployment completes, open the published site using the link shown in Pages settings.
-
-## Customize the Dashboard
-
-Edit the `modules` array in `index.html` to change the diary topics and module assignments. The dashboard generates the day cards from this array.
-
-Keep the filenames and capitalization consistent with the paths in `index.html`. For example, `Certificate.jpg` and `certificate.jpg` are different paths on GitHub Pages.
 
 ## Built With
 
