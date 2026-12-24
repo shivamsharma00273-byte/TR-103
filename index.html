@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TR-103 | Data Analysis Training</title>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #dbe3ee;
+      --primary: #2563eb;
+      --accent: #0d9488;
+      --sidebar: #101c32;
+      --hover: #e8efff;
+      --shadow: 0 4px 18px rgba(15, 23, 42, .06);
+    }
+
+    body.dark {
+      --bg: #0b1220;
+      --surface: #162238;
+      --text: #e5edf9;
+      --muted: #a6b5cb;
+      --border: #30415b;
+      --primary: #60a5fa;
+      --hover: #233652;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select { font: inherit; }
+    button, a { cursor: pointer; }
+    button { border: 0; }
+    a { color: var(--primary); text-decoration: none; }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      height: 100vh;
+      background: var(--sidebar);
+      color: white;
+      padding: 26px 16px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #2563eb;
+      font-weight: 700;
+    }
+
+    .brand strong { font-size: 22px; }
+    .brand small { display: block; color: #a9b9d0; }
+
+    .nav-label {
+      color: #91a4bf;
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin: 20px 10px 10px;
+    }
+
+    .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      color: #dbeafe;
+      background: transparent;
+      padding: 13px 14px;
+      margin: 5px 0;
+      border-radius: 9px;
+    }
+
+    .nav-btn:hover, .nav-btn.selected {
+      background: #254575;
+      color: white;
+    }
+
+    .main {
+      margin-left: 250px;
+      padding: 28px;
+      max-width: 1600px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .topbar h2 { margin: 0; font-size: 22px; }
+
+    .control {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    #menuBtn { display: none; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px 32px;
+      border-radius: 20px;
+      color: white;
+      background: linear-gradient(120deg, #102a50, #1d4ed8, #0d9488);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -65px;
+      top: -90px;
+      width: 260px;
+      height: 260px;
+      border: 40px solid rgba(255,255,255,.08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      margin: 14px 0;
+    }
+
+    .hero p {
+      line-height: 1.7;
+      max-width: 650px;
+      color: #e0edff;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 7px 12px;
+      border-radius: 30px;
+      background: rgba(255,255,255,.16);
+    }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+
+    body.dark .primary { color: #10213b; }
+
+    .hero .primary {
+      background: white;
+      color: #1d4ed8;
+      margin-top: 8px;
+    }
+
+    .stats, .cards {
+      display: grid;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .cards { grid-template-columns: repeat(3, 1fr); }
+
+    .card, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .muted { color: var(--muted); }
+    .card h3 { margin: 8px 0; }
+    .panel { margin-top: 20px; }
+    .panel h2 { margin-top: 0; }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .detail span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .skill {
+      border-left: 4px solid var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    .toolbar input, .toolbar select {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .toolbar input { flex: 1; min-width: 150px; }
+
+    .diary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .day-card {
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .day-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+
+    .day-card strong {
+      display: block;
+      color: var(--primary);
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .day-card small { color: var(--muted); }
+
+    .viewer {
+      width: 100%;
+      height: 75vh;
+      min-height: 420px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .certificate {
+      display: block;
+      width: 100%;
+      max-width: 850px;
+      height: auto;
+      margin: 20px auto;
+      border-radius: 12px;
+    }
+
+    .page-heading { margin: 0 0 8px; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 0 8px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .2s;
+        box-shadow: var(--shadow);
+      }
+
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 16px; }
+      #menuBtn { display: inline-block; }
+      .topbar h2 { font-size: 17px; }
+      .hero { padding: 28px 22px; }
+    }
+
+    @media (max-width: 480px) {
+      .cards, .details { grid-template-columns: 1fr; }
+      .card, .panel { padding: 16px; }
+      .topbar { flex-wrap: wrap; }
+      .viewer { height: 65vh; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">TR</div>
+      <div>
+        <strong>TR-103</strong>
+        <small>Training Portal</small>
+      </div>
+    </div>
+
+    <div class="nav-label">DASHBOARD</div>
+
+    <button class="nav-btn selected" data-page="home">
+      Home
+    </button>
+    <button class="nav-btn" data-page="certificate">
+      Training Certificate
+    </button>
+    <button class="nav-btn" data-page="report">
+      Final Training Report
+    </button>
+    <button class="nav-btn" data-page="diary">
+      Daily Diary
+    </button>
+    <button class="nav-btn" data-page="project">
+      Blinkit Dashboard
+    </button>
+    <button class="nav-btn" data-page="skills">
+      Training Skills
+    </button>
+
+    <div class="nav-label">COLLEGE</div>
+    <a class="nav-btn" href="https://www.gndec.ac.in/"
+       target="_blank" rel="noopener noreferrer">
+      GNDEC Website ↗
+    </a>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="control" id="menuBtn">☰ Menu</button>
+      <h2 id="pageTitle">Training Dashboard</h2>
+      <button class="control" id="themeBtn">Dark mode</button>
+    </header>
+
+    <!-- HOME -->
+    <section class="page active" id="home">
+      <div class="hero">
+        <span class="tag">TR-103 · INDUSTRIAL TRAINING</span>
+        <h1>Data Analysis Training</h1>
+        <p>
+          A digital portfolio documenting my six-week training,
+          daily learning activities, practical exercises and
+          final Blinkit Dashboard project.
+        </p>
+        <button class="primary" data-page="diary">
+          Explore Daily Diary →
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="card">
+          <span class="stat-number">6</span>
+          <span class="muted">Training Weeks</span>
+        </div>
+        <div class="card">
+          <span class="stat-number" id="dayCount">37</span>
+          <span class="muted">Diary Entries</span>
+        </div>
+        <div class="card">
+          <span class="stat-number">6</span>
+          <span class="muted">Learning Modules</span>
+        </div>
+        <div class="card">
+          <span class="stat-number">1</span>
+          <span class="muted">Final Project</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Student & Training Details</h2>
+        <div class="details">
+          <div class="detail">
+            <span>Student Name</span><strong>Shivam Sharma</strong>
+          </div>
+          <div class="detail">
+            <span>URN / CRN</span><strong>2302670 / 2315213</strong>
+          </div>
+          <div class="detail">
+            <span>College</span>
+            <strong>Guru Nanak Dev Engineering College, Ludhiana</strong>
+          </div>
+          <div class="detail">
+            <span>Department</span><strong>Computer Science & Engineering</strong>
+          </div>
+          <div class="detail">
+            <span>Training Institute</span>
+            <strong>TechCadd Computer Education (OPC) Pvt. Ltd.</strong>
+          </div>
+          <div class="detail">
+            <span>Training Period</span><strong>1 July – 15 August 2026</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Training Certificate</h3>
+          <p class="muted">View the training completion certificate.</p>
+          <button class="primary" data-page="certificate">View Certificate</button>
+        </div>
+        <div class="card">
+          <h3>Final Report</h3>
+          <p class="muted">Read the complete training documentation.</p>
+          <button class="primary" data-page="report">View Report</button>
+        </div>
+        <div class="card">
+          <h3>Final Project</h3>
+          <p class="muted">Explore the Blinkit sales analysis project.</p>
+          <button class="primary" data-page="project">View Project</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATE -->
+    <section class="page" id="certificate">
+      <h1 class="page-heading">Training Certificate</h1>
+      <p class="muted">Data Analysis – TechCadd</p>
+      <div class="panel">
+        <img class="certificate" src="Certificate.jpg"
+             alt="Data Analysis training certificate">
+        <a href="Certificate.jpg" target="_blank" rel="noopener">
+          Open certificate in full size ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- FINAL REPORT -->
+    <section class="page" id="report">
+      <h1 class="page-heading">Final Training Report</h1>
+      <div class="toolbar">
+        <a class="primary" href="Report.pdf"
+           target="_blank" rel="noopener">Open PDF ↗</a>
+      </div>
+      <iframe class="viewer" src="about:blank"
+              data-pdf="Report.pdf" title="Final training report"></iframe>
+    </section>
+
+    <!-- DAILY DIARY -->
+    <section class="page" id="diary">
+      <h1 class="page-heading">Daily Training Diary</h1>
+      <p class="muted">Search and open your day-wise training reports.</p>
+
+      <div class="toolbar">
+        <input type="search" id="searchDay"
+               placeholder="Search day or topic...">
+        <select id="filterModule" aria-label="Filter by module">
+          <option value="">All modules</option>
+        </select>
+      </div>
+
+      <p class="muted" id="resultCount"></p>
+      <div class="diary-grid" id="diaryGrid"></div>
+    </section>
+
+    <!-- DAY VIEWER -->
+    <section class="page" id="dayViewer">
+      <h1 class="page-heading" id="dayTitle"></h1>
+      <p class="muted" id="dayTopic"></p>
+      <div class="toolbar">
+        <button class="control" id="backDiary">← All Days</button>
+        <button class="control" id="prevDay">Previous</button>
+        <button class="control" id="nextDay">Next</button>
+        <a class="primary" id="openDay" target="_blank"
+           rel="noopener">Open PDF ↗</a>
+      </div>
+      <iframe class="viewer" id="dayFrame"
+              title="Daily training report"></iframe>
+    </section>
+
+    <!-- PROJECT -->
+    <section class="page" id="project">
+      <h1 class="page-heading">Blinkit Dashboard</h1>
+      <div class="panel">
+        <h2>Project Overview</h2>
+        <p>
+          An interactive data analysis project focused on exploring
+          grocery sales data, identifying trends and presenting
+          business insights through a Power BI dashboard.
+        </p>
+        <h3>Tools Used</h3>
+        <p class="muted">Excel · Python · Pandas · MySQL · Power BI</p>
+        <h3>Project Objectives</h3>
+        <ul>
+          <li>Clean and prepare the grocery dataset.</li>
+          <li>Analyze sales and item performance.</li>
+          <li>Create interactive visualizations and KPIs.</li>
+          <li>Present meaningful business insights.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Dashboard Preview</h2>
+        <img class="certificate" src="Blinkit-Dashboard.png"
+             alt="Blinkit Power BI dashboard preview">
+        <a href="Blinkit-Dashboard.pbix" download>
+          Download Power BI Project
+        </a>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="page" id="skills">
+      <h1 class="page-heading">Training Skills</h1>
+      <p class="muted">Modules covered during the training programme.</p>
+      <div class="cards" id="skillsGrid"></div>
+    </section>
+
+    <footer>
+      © Shivam Sharma · TR-103 Training Portfolio
+    </footer>
+  </main>
+
+  <script>
+    // Edit this configuration to match your actual diary topics.
+    const modules = [
+      {
+        name: "Excel",
+        description: "Formulas, formatting, sorting, filtering and pivot tables.",
+        topics: [
+          "Excel Fundamentals",
+          "Data Cleaning and Formulas"
+        ]
+      },
+      {
+        name: "Python",
+        description: "Variables, operators, loops, functions and file handling.",
+        topics: [
+          "Python Introduction",
+          "Variables and Data Types",
+          "Operators and Expressions",
+          "Conditional Statements",
+          "Loops",
+          "Functions",
+          "Lists and Tuples",
+          "Dictionaries and Sets",
+          "File Handling"
+        ]
+      },
+      {
+        name: "Python Libraries",
+        description: "Numerical analysis, data manipulation and visualization.",
+        topics: [
+          "NumPy Introduction",
+          "NumPy Arrays",
+          "NumPy Operations",
+          "Pandas Introduction",
+          "DataFrames and Series",
+          "Data Cleaning with Pandas",
+          "Data Analysis with Pandas",
+          "Matplotlib Visualization",
+          "Exploratory Data Analysis"
+        ]
+      },
+      {
+        name: "MySQL",
+        description: "Database creation, queries, filtering, joins and aggregation.",
+        topics: [
+          "MySQL Fundamentals",
+          "SQL Queries",
+          "Joins and Aggregation"
+        ]
+      },
+      {
+        name: "Power BI",
+        description: "Data modelling, DAX, visualizations and dashboards.",
+        topics: [
+          "Power BI Introduction",
+          "Power Query",
+          "Data Modelling",
+          "DAX Measures",
+          "Blinkit Dashboard"
+        ]
+      },
+      {
+        name: "Streamlit",
+        description: "Interactive web applications and data presentation.",
+        topics: [
+          "Streamlit Introduction",
+          "Widgets and Layouts",
+          "Interactive Data Application",
+          "Final Project Review"
+        ]
+      }
+    ];
+
+    const days = modules.flatMap(module =>
+      module.topics.map(topic => ({
+        module: module.name,
+        topic
+      }))
+    ).map((day, i) => ({ ...day, number: i + 1 }));
+    const diaryPdfCount = 37;
+
+    while (days.length < diaryPdfCount) {
+      days.push({
+        module: "Other",
+        topic: "See the PDF for this day's topic",
+        number: days.length + 1
+      });
+    }
+
+    const $ = id => document.getElementById(id);
+    const pageTitles = {
+      home: "Training Dashboard",
+      certificate: "Training Certificate",
+      report: "Final Report",
+      diary: "Daily Diary",
+      dayViewer: "Diary Viewer",
+      project: "Final Project",
+      skills: "Training Skills"
+    };
+
+    function showPage(id) {
+      if (!pageTitles[id]) id = "home";
+
+      document.querySelectorAll(".page").forEach(page =>
+        page.classList.toggle("active", page.id === id)
+      );
+
+      document.querySelectorAll(".nav-btn[data-page]").forEach(btn =>
+        btn.classList.toggle(
+          "selected",
+          btn.dataset.page === (id === "dayViewer" ? "diary" : id)
+        )
+      );
+
+      $("pageTitle").textContent = pageTitles[id];
+      $("sidebar").classList.remove("open");
+
+      document.querySelectorAll(`#${id} iframe[data-pdf]`).forEach(frame => {
+        if (frame.getAttribute("src") === "about:blank") {
+          frame.src = frame.dataset.pdf;
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-page]").forEach(btn => {
+      btn.addEventListener("click", () => showPage(btn.dataset.page));
+    });
+
+    $("menuBtn").addEventListener("click", () =>
+      $("sidebar").classList.toggle("open")
+    );
+
+    $("themeBtn").addEventListener("click", () => {
+      const dark = document.body.classList.toggle("dark");
+      $("themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+    });
+
+    let currentDay = 1;
+
+    function openDay(number) {
+      if (number < 1 || number > days.length) return;
+      currentDay = number;
+      const day = days[number - 1];
+      const file = `Day ${number}.pdf`;
+
+      $("dayTitle").textContent = `Training Diary – Day ${number}`;
+      $("dayTopic").textContent = `${day.module} · ${day.topic}`;
+      $("dayFrame").src = file;
+      $("openDay").href = file;
+      $("prevDay").disabled = number === 1;
+      $("nextDay").disabled = number === days.length;
+
+      showPage("dayViewer");
+    }
+
+    $("prevDay").onclick = () => openDay(currentDay - 1);
+    $("nextDay").onclick = () => openDay(currentDay + 1);
+    $("backDiary").onclick = () => showPage("diary");
+
+    function renderDiary() {
+      const query = $("searchDay").value.trim().toLowerCase();
+      const module = $("filterModule").value;
+
+      const filtered = days.filter(day => {
+        const searchable = `Day ${day.number} ${day.module} ${day.topic}`;
+        return (!module || day.module === module) &&
+               searchable.toLowerCase().includes(query);
+      });
+
+      $("diaryGrid").replaceChildren();
+      $("resultCount").textContent =
+        `${filtered.length} of ${days.length} entries`;
+
+      filtered.forEach(day => {
+        const btn = document.createElement("button");
+        btn.className = "day-card";
+
+        const title = document.createElement("strong");
+        title.textContent = `Day ${day.number}`;
+
+        const topic = document.createElement("p");
+        topic.textContent = day.topic;
+
+        const label = document.createElement("small");
+        label.textContent = day.module;
+
+        btn.append(title, topic, label);
+        btn.onclick = () => openDay(day.number);
+        $("diaryGrid").appendChild(btn);
+      });
+    }
+
+    modules.forEach(module => {
+      const option = document.createElement("option");
+      option.value = module.name;
+      option.textContent = module.name;
+      $("filterModule").appendChild(option);
+
+      const card = document.createElement("div");
+      card.className = "card skill";
+
+      const heading = document.createElement("h3");
+      heading.textContent = module.name;
+
+      const description = document.createElement("p");
+      description.className = "muted";
+      description.textContent = module.description;
+
+      const count = document.createElement("small");
+      count.textContent = `${module.topics.length} diary entries`;
+
+      card.append(heading, description, count);
+      $("skillsGrid").appendChild(card);
+    });
+
+    if (days.some(day => day.module === "Other")) {
+      const option = document.createElement("option");
+      option.value = "Other";
+      option.textContent = "Other";
+      $("filterModule").appendChild(option);
+    }
+
+    $("dayCount").textContent = days.length;
+    $("searchDay").addEventListener("input", renderDiary);
+    $("filterModule").addEventListener("change", renderDiary);
+
+    renderDiary();
+    showPage("home");
+  </script>
+
+</body>
+</html>
